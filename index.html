@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vocabulary matching cards</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff3bd;color:#252525;font-family:Arial,sans-serif}main{max-width:1600px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}h1{font-size:clamp(24px,3vw,36px);margin:0}p{margin:12px 0 25px;font-size:18px}.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 16px}.card{position:relative;min-height:140px;padding:25px 16px 18px;border:3px solid transparent;border-radius:20px;background:#fff;box-shadow:0 5px 10px #695c3133;font:inherit;font-size:clamp(16px,1.5vw,22px);line-height:1.35;cursor:pointer;color:inherit;text-align:center}.card:before{content:"";position:absolute;top:-13px;left:calc(50% - 12px);height:24px;width:24px;border-radius:50%;background:linear-gradient(#ffc497,#ff9847);box-shadow:0 3px 5px #0002}.card.sentence{background:#e1f2ff}.card .number{display:block;font-size:16px;font-weight:bold;color:#326282;margin-bottom:8px}.card.definition:before{background:linear-gradient(#80d3f0,#168fc6)}.card.selected{border-color:#399bd1;background:#eaf7ff}.card.correct{border-color:#7cdb91;background:#effff0;box-shadow:none;cursor:default}.card.correct:after{content:"✓";position:absolute;right:8px;top:5px;color:#248740;font-weight:bold}.card.wrong{border-color:#e76d6d;background:#fff0f0}.card:focus-visible,.control:focus-visible{outline:3px solid #333;outline-offset:3px}.control{border:1px solid #d4c99f;background:white;color:#222;border-radius:30px;padding:10px 17px;font:inherit;cursor:pointer}.status{font-size:18px;font-weight:bold;min-height:28px;margin-top:23px}.legend{display:flex;gap:16px;font-size:14px;color:#555;margin-bottom:25px;flex-wrap:wrap}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;background:#ffa356}.blue{background:#309acf}@media(max-width:1000px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:650px){main{padding:16px}.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 9px}.card{font-size:15px;padding:20px 10px 12px;min-height:145px}}
+
+.matched-pair{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:0;position:relative;isolation:isolate}
+.matched-pair .card{min-width:0;width:100%;opacity:1}
+.matched-pair .sentence{border-radius:20px 5px 5px 20px}
+.matched-pair .definition{border-radius:5px 20px 20px 5px}
+.tape{position:absolute;z-index:3;left:50%;top:50%;width:86px;height:34px;pointer-events:none;transform:translate(-50%,-50%) rotate(-12deg);background:linear-gradient(110deg,#fff7c0a1,#fff9dfc9 40%,#f4dfa488 65%,#fffde6c4);border-top:1px solid #e6c97875;border-bottom:1px solid #e6c97875;box-shadow:0 2px 5px #766a3d26;clip-path:polygon(0 0,100% 0,96% 15%,100% 30%,96% 45%,100% 60%,96% 75%,100% 100%,0 100%,4% 80%,0 65%,4% 50%,0 35%,4% 20%)}
+@media(max-width:1000px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.tape{animation:none!important}}
+
+@media(min-width:651px){main{display:flex;flex-direction:column}.feedback{display:contents}.legend{order:0}.board{order:1}.status{order:2}}
+.card,.control{touch-action:manipulation;min-width:0}
+.control{min-height:44px}
+.card{overflow-wrap:anywhere}
+@media(max-width:650px){
+ main{padding:14px 12px max(18px,env(safe-area-inset-bottom))}
+ header{gap:10px}header>div{display:flex;flex-wrap:wrap;gap:8px}
+ h1{font-size:26px}p{font-size:16px;line-height:1.45;margin:12px 0}
+ .control{font-size:15px;padding:9px 14px}
+ .feedback{position:sticky;top:0;z-index:10;background:#fff3bd;padding:9px 0 12px;margin-bottom:10px;box-shadow:0 5px 8px #fff3bd}
+ .legend{margin:0;gap:8px 12px;font-size:13px;align-items:center}
+ .status{font-size:14px;min-height:20px;margin:6px 0 0}
+ .board{gap:20px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .card{font-size:16px;line-height:1.4;padding:19px 10px 14px;min-height:100px;border-radius:15px}
+ .card:before{height:18px;width:18px;top:-10px;left:calc(50% - 9px)}
+ .matched-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .matched-pair .tape{top:12px;width:52px;height:23px}
+ .matched-pair .card{padding-top:28px}
+}
+</style></head><body><main><header><h1>Vocabulary in context</h1><div><button class="control" id="reset">Restart / Shuffle</button> <button class="control" id="full">Full screen</button></div></header><p>Match each sentence with the definition of the word in <strong><em>bold and italics</em></strong>.</p><div class="feedback"><div class="legend"><span><i class="dot"></i>Sentence</span><span><i class="dot blue"></i>Definition</span><strong id="score">0 / 6 matched</strong></div><div class="status" id="status" aria-live="polite">Choose any two matching cards.</div></div><div id="board" class="board"></div></main><script>
+const pairs=[["Despite her numerous professional <strong><em>accomplishments</em></strong>, she rarely talks about her success.", "Things that someone has successfully achieved through effort or ability."], ["Throughout his twenties, he travelled around the world, seeking new <strong><em>adventures</em></strong> and unforgettable experiences.", "Exciting, unusual and sometimes risky experiences."], ["Completing a marathon in such extreme weather conditions was an impressive <strong><em>feat</em></strong>.", "An impressive achievement that requires considerable skill, courage or effort."], ["A lack of financial support proved to be the biggest <strong><em>obstacle</em></strong> to achieving her ambition.", "Something that prevents you from making progress or achieving a goal."], ["Being trapped in a remote mountain village during a snowstorm turned into a terrifying <strong><em>ordeal</em></strong>.", "An extremely unpleasant, painful or frightening experience."], ["Despite the many <strong><em>trials</em></strong> they faced throughout their lives, they remained optimistic and determined.", "Difficult experiences that test someone's strength, patience or determination."]];
+const board=document.getElementById('board'),status=document.getElementById('status'),score=document.getElementById('score');let selected=null,matched=0,busy=false,timer;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){clearTimeout(timer);selected=null;matched=0;busy=false;board.replaceChildren();score.textContent='0 / 6 matched';status.textContent='Choose any two matching cards.';let number=0;for(const item of shuffle(pairs.flatMap((p,id)=>p.map((content,type)=>({content,type,id}))))){const b=document.createElement('button');b.className='card '+(item.type?'definition':'sentence');b.innerHTML=(!item.type?'<span class="number">'+(++number)+'</span>':'')+item.content;b.dataset.id=item.id;b.dataset.type=item.type;b.setAttribute('aria-pressed','false');b.onclick=()=>choose(b);board.append(b)}}
+function select(b,on){if(on)status.textContent=b.dataset.type==='0'?'Sentence selected. Choose its definition.':'Definition selected. Choose its sentence.';b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))}
+function joinCards(a,b){
+ const sentence=a.dataset.type==='0'?a:b, definition=sentence===a?b:a;
+ const before=[sentence.getBoundingClientRect(),definition.getBoundingClientRect()];
+ const group=document.createElement('div');group.className='matched-pair';group.setAttribute('aria-label','Correct matched pair');
+ const first=[...board.children].indexOf(a)<[...board.children].indexOf(b)?a:b;
+ board.insertBefore(group,first);group.append(sentence,definition);
+ const tape=document.createElement('span');tape.className='tape';tape.setAttribute('aria-hidden','true');group.append(tape);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!sentence.animate)return;
+ [sentence,definition].forEach((card,i)=>{const end=card.getBoundingClientRect();card.animate([{transform:'translate('+(before[i].left-end.left)+'px,'+(before[i].top-end.top)+'px)',zIndex:4},{transform:'translate(0,0)',zIndex:4}],{duration:480,easing:'cubic-bezier(.2,.8,.25,1)'})});
+ tape.animate([{opacity:0,transform:'translate(-50%,-120%) rotate(-25deg) scale(.6)'},{opacity:0,offset:.65},{opacity:1,transform:'translate(-50%,-50%) rotate(-12deg) scale(1.08)'},{opacity:1,transform:'translate(-50%,-50%) rotate(-12deg) scale(1)'}],{duration:780,easing:'ease-out'});
+}
+function choose(b){if(busy||b.disabled)return;if(b===selected){select(b,false);selected=null;return}if(!selected||selected.dataset.type===b.dataset.type){if(selected)select(selected,false);selected=b;select(b,true);return}const a=selected;selected=null;select(a,false);if(a.dataset.id===b.dataset.id){for(const c of [a,b]){c.classList.add('correct');c.disabled=true}joinCards(a,b);matched++;score.textContent=matched+' / 6 matched';status.textContent=matched===6?'Excellent! All six pairs matched.':'Correct match!'}else{busy=true;for(const c of [a,b])c.classList.add('wrong');status.textContent='Not quite. Try again.';timer=setTimeout(()=>{for(const c of [a,b])c.classList.remove('wrong');busy=false},650)}}
+document.getElementById('reset').onclick=start;document.getElementById('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{status.textContent='Full screen is unavailable in this browser.'}};start();
+</script></body></html>
